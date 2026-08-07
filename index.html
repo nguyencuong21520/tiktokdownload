@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TikTok Downloader - Tải Video TikTok Không Logo</title>
-    <meta name="description" content="Tải video TikTok không logo watermark nhanh chóng, miễn phí 100%, hỗ trợ MP4 HD và nhạc MP3.">
+    <title>MediaSave - Tải Video TikTok & YouTube Miễn Phí</title>
+    <meta name="description" content="Công cụ tải video TikTok không logo và video YouTube MP4 HD, nhạc MP3 chất lượng cao trực tuyến 100% miễn phí.">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-main: #0b0f19;
-            --surface-card: #151c2e;
+            --bg-main: #0a0e1a;
+            --surface-card: #141b2d;
             --surface-hover: #1e293b;
             --primary-gradient: linear-gradient(135deg, #ff0050, #00f2fe);
+            --yt-gradient: linear-gradient(135deg, #ff0000, #ff4e50);
+            --tk-gradient: linear-gradient(135deg, #00f2fe, #4facfe);
             --btn-green: linear-gradient(135deg, #10b981, #059669);
             --btn-purple: linear-gradient(135deg, #8b5cf6, #6d28d9);
             --btn-amber: linear-gradient(135deg, #f59e0b, #d97706);
@@ -50,25 +52,52 @@
         .brand-logo {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             font-weight: 800;
             color: #fff;
             text-decoration: none;
         }
 
         .brand-icon {
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             background: var(--primary-gradient);
-            border-radius: 10px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
+            font-size: 1.1rem;
             color: #fff;
-            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.35);
+        }
+
+        .platform-badges-header {
+            display: flex;
+            gap: 6px;
+            margin-left: 6px;
+        }
+
+        .mini-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .mini-badge.tk {
+            background: rgba(0, 242, 254, 0.15);
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        .mini-badge.yt {
+            background: rgba(255, 0, 0, 0.15);
+            color: #ff4e50;
+            border: 1px solid rgba(255, 0, 0, 0.3);
         }
 
         .author-badge {
@@ -114,11 +143,11 @@
             text-decoration: none;
         }
 
-        /* Main Wrapper */
+        /* Main Container */
         .hero-container {
             width: 100%;
-            max-width: 800px;
-            padding: 40px 24px 80px;
+            max-width: 820px;
+            padding: 30px 24px 80px;
             text-align: center;
         }
 
@@ -139,18 +168,65 @@
 
         .hero-subtitle {
             color: var(--text-sub);
-            font-size: 1.1rem;
-            margin-bottom: 36px;
+            font-size: 1.05rem;
+            margin-bottom: 32px;
             line-height: 1.6;
         }
 
-        /* Search Card Component */
+        /* Platform Selector Tabs */
+        .platform-tabs {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            padding: 4px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: var(--surface-card);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-light);
+        }
+
+        .tab-btn.active.tab-tk {
+            color: #00f2fe;
+            border-color: rgba(0, 242, 254, 0.4);
+        }
+
+        .tab-btn.active.tab-yt {
+            color: #ff4e50;
+            border-color: rgba(255, 0, 0, 0.4);
+        }
+
+        /* Search Card */
         .search-card {
             background: var(--surface-card);
             border: 1px solid var(--border-light);
             border-radius: 24px;
             padding: 12px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
             margin-bottom: 24px;
             transition: all 0.3s;
         }
@@ -176,7 +252,7 @@
             width: 100%;
             background: transparent;
             border: none;
-            padding: 16px 90px 16px 20px;
+            padding: 16px 95px 16px 20px;
             color: #fff;
             font-size: 1.05rem;
             outline: none;
@@ -271,6 +347,7 @@
             border-radius: 14px;
             margin-top: 16px;
             font-size: 0.95rem;
+            text-align: left;
         }
 
         /* Result Display Card */
@@ -290,14 +367,37 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .platform-badge-result {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .platform-badge-result.tiktok {
+            background: rgba(0, 242, 254, 0.15);
+            color: #00f2fe;
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        .platform-badge-result.youtube {
+            background: rgba(255, 0, 0, 0.15);
+            color: #ff4e50;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+        }
+
         .video-meta {
             display: grid;
-            grid-template-columns: 160px 1fr;
+            grid-template-columns: 180px 1fr;
             gap: 24px;
             margin-bottom: 24px;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 640px) {
             .video-meta {
                 grid-template-columns: 1fr;
                 justify-items: center;
@@ -316,12 +416,17 @@
 
         .cover-img {
             width: 100%;
-            max-width: 160px;
-            aspect-ratio: 9/12;
+            max-width: 180px;
+            aspect-ratio: 16/9;
             object-fit: cover;
             border-radius: 16px;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
             background: #000;
+        }
+
+        .cover-img.portrait {
+            aspect-ratio: 9/16;
+            max-width: 140px;
         }
 
         .video-info {
@@ -338,23 +443,26 @@
         }
 
         .video-title {
-            font-size: 1rem;
+            font-size: 1.05rem;
             line-height: 1.5;
             color: #e2e8f0;
             margin-bottom: 16px;
+            font-weight: 600;
         }
 
         .stats-list {
             display: flex;
-            gap: 16px;
+            gap: 12px;
             font-size: 0.85rem;
             color: var(--text-sub);
+            flex-wrap: wrap;
         }
 
         .stat-item {
             background: rgba(255, 255, 255, 0.05);
             padding: 6px 12px;
             border-radius: 8px;
+            border: 1px solid var(--border-light);
         }
 
         /* Action Buttons */
@@ -391,6 +499,16 @@
             box-shadow: 0 6px 20px rgba(139, 92, 246, 0.25);
         }
 
+        .btn-yt-1080 {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-yt-720 {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+
         .btn-mp3 {
             background: var(--btn-amber);
             box-shadow: 0 6px 20px rgba(245, 158, 11, 0.25);
@@ -399,6 +517,12 @@
         .download-btn:hover {
             transform: translateY(-2px);
             filter: brightness(1.1);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
         }
 
         /* How to Use Section */
@@ -461,7 +585,7 @@
             border-top: 1px solid var(--border-light);
             padding: 30px 24px;
             text-align: center;
-            background: rgba(11, 15, 25, 0.8);
+            background: rgba(10, 14, 26, 0.9);
         }
 
         .footer-content {
@@ -504,11 +628,15 @@
     <!-- Header Navigation -->
     <header class="navbar">
         <a href="#" class="brand-logo">
-            <div class="brand-icon">TK</div>
-            <span>TikTokSave</span>
+            <div class="brand-icon">MS</div>
+            <span>MediaSave</span>
+            <div class="platform-badges-header">
+                <span class="mini-badge tk">TikTok</span>
+                <span class="mini-badge yt">YouTube</span>
+            </div>
         </a>
 
-        <!-- Thông tin Tác giả -->
+        <!-- Author Information -->
         <div class="author-badge">
             <div class="author-avatar">NC</div>
             <div class="author-info">
@@ -520,14 +648,27 @@
 
     <!-- Main Container -->
     <main class="hero-container">
-        <h1 class="hero-title">Tải Video TikTok <span class="gradient-span">Không Logo</span></h1>
-        <p class="hero-subtitle">Công cụ hỗ trợ tải video TikTok trực tuyến tốc độ cao, hoàn toàn miễn phí, không dính hình mờ watermark và hỗ trợ xuất file âm thanh MP3.</p>
+        <h1 class="hero-title">Tải Video <span class="gradient-span">TikTok & YouTube</span></h1>
+        <p class="hero-subtitle">Công cụ trực tuyến tải video TikTok không dính logo và video YouTube chất lượng cao (MP4 HD, MP3) hoàn toàn miễn phí.</p>
+
+        <!-- Platform Tabs -->
+        <div class="platform-tabs">
+            <button id="tabAuto" class="tab-btn active" onclick="switchTab('auto')">
+                ✨ Tự Động
+            </button>
+            <button id="tabTikTok" class="tab-btn" onclick="switchTab('tiktok')">
+                🎵 TikTok
+            </button>
+            <button id="tabYouTube" class="tab-btn" onclick="switchTab('youtube')">
+                🔴 YouTube
+            </button>
+        </div>
 
         <!-- Search Card -->
         <div class="search-card">
             <div class="search-form">
                 <div class="input-group">
-                    <input type="text" id="urlInput" class="search-input" placeholder="Dán đường dẫn video TikTok vào đây..." />
+                    <input type="text" id="urlInput" class="search-input" placeholder="Dán link video TikTok hoặc YouTube vào đây..." />
                     <button class="paste-btn" onclick="pasteClipboard()">Dán Link</button>
                 </div>
                 <button class="submit-btn" onclick="handleFetch()">Tải Video</button>
@@ -536,65 +677,60 @@
             <!-- Loading Box -->
             <div id="loading" class="loading-box">
                 <div class="spinner"></div>
-                <div>Đang xử lý dữ liệu...</div>
+                <div id="loadingText">Đang phân tích liên kết...</div>
             </div>
 
             <!-- Error Box -->
             <div id="error" class="error-msg"></div>
         </div>
 
-        <div class="tips-text">
-            💡 Mẹo: Mở app TikTok ➔ Bấm Chia sẻ ➔ Chọn "Sao chép liên kết" rồi dán vào đây
+        <div id="tipsText" class="tips-text">
+            💡 Mẹo: Dán bất kỳ đường dẫn TikTok (vt.tiktok, tiktok.com) hoặc YouTube (youtu.be, youtube.com, shorts)
         </div>
 
         <!-- Result Display Card -->
         <div id="resultCard" class="result-card">
+            <div id="platformResultBadge" class="platform-badge-result tiktok">
+                🎵 TikTok Video
+            </div>
             <div class="video-meta">
-                <img id="coverImg" class="cover-img" src="" alt="TikTok Video Cover" />
+                <img id="coverImg" class="cover-img" src="" alt="Video Cover" />
                 <div class="video-info">
-                    <div id="authorName" class="author-tag">@tiktok</div>
+                    <div id="authorName" class="author-tag">@author</div>
                     <div id="videoTitle" class="video-title">Tiêu đề video...</div>
                     <div class="stats-list">
-                        <div class="stat-item" id="statViews">👁️ 0 lượt xem</div>
-                        <div class="stat-item" id="statLikes">❤️ 0 lượt thích</div>
+                        <div class="stat-item" id="stat1">👁️ 0 lượt xem</div>
+                        <div class="stat-item" id="stat2">❤️ 0 lượt thích</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="action-group">
-                <button id="btnNoWM" class="download-btn btn-mp4">
-                    ⬇️ Tải Video KHÔNG LOGO (MP4)
-                </button>
-                <button id="btnHD" class="download-btn btn-hd" style="display:none;">
-                    ✨ Tải Video Chất Lượng HD
-                </button>
-                <button id="btnAudio" class="download-btn btn-mp3">
-                    🎵 Tải Nhạc Nền MP3
-                </button>
+            <!-- Action Buttons Container -->
+            <div id="actionButtons" class="action-group">
+                <!-- Dynamically rendered based on platform -->
             </div>
         </div>
 
         <!-- How to Use Section -->
         <section class="guide-section">
-            <h3 class="guide-title">Cách tải video TikTok không dính logo</h3>
+            <h3 class="guide-title">Cách tải video TikTok & YouTube</h3>
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-number">1</div>
                     <h4>Sao chép liên kết</h4>
-                    <p>Mở video TikTok bạn muốn tải, chọn nút Chia sẻ và chọn Sao chép liên kết.</p>
+                    <p>Mở ứng dụng TikTok hoặc YouTube, bấm chọn nút Chia sẻ và chọn "Sao chép liên kết".</p>
                 </div>
 
                 <div class="step-card">
                     <div class="step-number">2</div>
-                    <h4>Dán đường dẫn</h4>
-                    <p>Dán liên kết vừa chép vào khung tìm kiếm ở trên và nhấn nút Tải Video.</p>
+                    <h4>Dán vào công cụ</h4>
+                    <p>Dán đường dẫn vào ô tìm kiếm ở trên. Hệ thống sẽ tự động nhận diện TikTok hay YouTube.</p>
                 </div>
 
                 <div class="step-card">
                     <div class="step-number">3</div>
-                    <h4>Lưu về máy</h4>
-                    <p>Lựa chọn tải định dạng MP4 không logo hoặc file MP3 tùy theo nhu cầu của bạn.</p>
+                    <h4>Lưu về thiết bị</h4>
+                    <p>Lựa chọn tải video MP4 HD không logo hoặc file nhạc MP3 chất lượng cao về máy.</p>
                 </div>
             </div>
         </section>
@@ -609,31 +745,71 @@
                 <span>Email hỗ trợ: <a href="mailto:nguyencuong21520@gmail.com" class="contact-link">nguyencuong21520@gmail.com</a></span>
             </div>
             <div class="copyright">
-                © 2026 TikTokSave. Tất cả quyền được bảo lưu. Công cụ tải video trực tuyến không lưu trữ dữ liệu người dùng.
+                © 2026 MediaSave. Tất cả quyền được bảo lưu. Công cụ tải media trực tuyến miễn phí.
             </div>
         </div>
     </footer>
 
     <script>
+        let currentTab = 'auto';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'tab-tk', 'tab-yt'));
+            
+            const input = document.getElementById('urlInput');
+            const tips = document.getElementById('tipsText');
+
+            if (tab === 'auto') {
+                document.getElementById('tabAuto').classList.add('active');
+                input.placeholder = "Dán link video TikTok hoặc YouTube vào đây...";
+                tips.innerHTML = "💡 Mẹo: Hỗ trợ tự động cả link TikTok & YouTube (Video, Shorts, Music)";
+            } else if (tab === 'tiktok') {
+                const btn = document.getElementById('tabTikTok');
+                btn.classList.add('active', 'tab-tk');
+                input.placeholder = "Dán đường dẫn video TikTok vào đây...";
+                tips.innerHTML = "💡 Mẹo: Mở TikTok ➔ Chia sẻ ➔ Sao chép liên kết rồi dán vào đây";
+            } else if (tab === 'youtube') {
+                const btn = document.getElementById('tabYouTube');
+                btn.classList.add('active', 'tab-yt');
+                input.placeholder = "Dán link video YouTube / Shorts vào đây...";
+                tips.innerHTML = "💡 Mẹo: Hỗ trợ link youtube.com/watch, youtu.be, youtube.com/shorts";
+            }
+        }
+
         async function pasteClipboard() {
             try {
                 const text = await navigator.clipboard.readText();
                 if (text) {
                     document.getElementById('urlInput').value = text;
+                    // Auto switch tab if matching URL
+                    if (/tiktok\.com|douyin\.com/i.test(text)) {
+                        switchTab('tiktok');
+                    } else if (/youtube\.com|youtu\.be/i.test(text)) {
+                        switchTab('youtube');
+                    }
                 }
             } catch (err) {
                 alert("Vui lòng dán liên kết bằng tổ hợp phím Ctrl+V (hoặc Cmd+V trên Mac).");
             }
         }
 
+        function detectLinkPlatform(url) {
+            if (/tiktok\.com|douyin\.com/i.test(url)) return 'tiktok';
+            if (/youtube\.com|youtu\.be/i.test(url)) return 'youtube';
+            return 'unknown';
+        }
+
         async function forceDownload(url, filename, btnId) {
             const btn = document.getElementById(btnId);
+            if (!btn) return;
             const originalHTML = btn.innerHTML;
             btn.innerHTML = `⏳ Đang tải file về máy...`;
             btn.disabled = true;
 
             try {
                 const response = await fetch(url);
+                if (!response.ok) throw new Error("CORS or network limit");
                 const blob = await response.blob();
                 const blobUrl = URL.createObjectURL(blob);
                 
@@ -648,7 +824,16 @@
                 btn.innerHTML = originalHTML;
                 btn.disabled = false;
             } catch (err) {
-                window.open(url, '_blank');
+                // Fallback to opening in new window/direct trigger
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
                 btn.innerHTML = originalHTML;
                 btn.disabled = false;
             }
@@ -657,18 +842,46 @@
         async function handleFetch() {
             const urlInput = document.getElementById('urlInput').value.trim();
             const loading = document.getElementById('loading');
+            const loadingText = document.getElementById('loadingText');
             const error = document.getElementById('error');
             const resultCard = document.getElementById('resultCard');
 
             if (!urlInput) {
-                error.textContent = "Vui lòng dán một liên kết video TikTok hợp lệ!";
+                error.textContent = "Vui lòng dán một liên kết video TikTok hoặc YouTube hợp lệ!";
                 error.style.display = 'block';
+                resultCard.style.display = 'none';
+                return;
+            }
+
+            let platform = currentTab === 'auto' ? detectLinkPlatform(urlInput) : currentTab;
+            if (platform === 'unknown') {
+                platform = detectLinkPlatform(urlInput);
+            }
+
+            if (platform === 'unknown') {
+                error.textContent = "Không hỗ trợ định dạng link này! Vui lòng nhập link TikTok hoặc YouTube hợp lệ.";
+                error.style.display = 'block';
+                resultCard.style.display = 'none';
                 return;
             }
 
             loading.style.display = 'block';
+            loadingText.textContent = platform === 'youtube' ? 'Đang phân tích dữ liệu YouTube...' : 'Đang phân tích dữ liệu TikTok...';
             error.style.display = 'none';
             resultCard.style.display = 'none';
+
+            if (platform === 'tiktok') {
+                await processTikTok(urlInput);
+            } else if (platform === 'youtube') {
+                await processYouTube(urlInput);
+            }
+        }
+
+        async function processTikTok(urlInput) {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const resultCard = document.getElementById('resultCard');
+            const coverImg = document.getElementById('coverImg');
 
             try {
                 const formData = new FormData();
@@ -684,7 +897,7 @@
                 loading.style.display = 'none';
 
                 if (res.code !== 0) {
-                    error.textContent = res.msg || "Không thể lấy thông tin video. Vui lòng kiểm tra lại đường link!";
+                    error.textContent = res.msg || "Không thể lấy thông tin video TikTok. Vui lòng kiểm tra lại đường link!";
                     error.style.display = 'block';
                     return;
                 }
@@ -694,36 +907,198 @@
                 const title = data.title || 'Video TikTok';
                 const videoId = data.id || 'video';
 
-                document.getElementById('coverImg').src = data.cover || data.origin_cover || '';
+                // Set Badge
+                const badge = document.getElementById('platformResultBadge');
+                badge.className = 'platform-badge-result tiktok';
+                badge.innerHTML = '🎵 TikTok Video';
+
+                // Meta Info
+                coverImg.className = 'cover-img portrait';
+                coverImg.src = data.cover || data.origin_cover || '';
                 document.getElementById('authorName').textContent = '@' + author;
                 document.getElementById('videoTitle').textContent = title;
-                document.getElementById('statViews').textContent = '👁️ ' + (data.play_count || 0).toLocaleString() + ' lượt xem';
-                document.getElementById('statLikes').textContent = '❤️ ' + (data.digg_count || 0).toLocaleString() + ' lượt thích';
+                document.getElementById('stat1').textContent = '👁️ ' + (data.play_count || 0).toLocaleString() + ' lượt xem';
+                document.getElementById('stat2').textContent = '❤️ ' + (data.digg_count || 0).toLocaleString() + ' lượt thích';
+
+                // Action Buttons
+                const actionGroup = document.getElementById('actionButtons');
+                actionGroup.innerHTML = '';
 
                 const playUrl = data.play.startsWith('//') ? 'https:' + data.play : data.play;
-                document.getElementById('btnNoWM').onclick = () => forceDownload(playUrl, author + '_' + videoId + '.mp4', 'btnNoWM');
+                
+                const btnNoWM = document.createElement('button');
+                btnNoWM.id = 'btnNoWM';
+                btnNoWM.className = 'download-btn btn-mp4';
+                btnNoWM.innerHTML = '⬇️ Tải Video KHÔNG LOGO (MP4)';
+                btnNoWM.onclick = () => forceDownload(playUrl, author + '_' + videoId + '.mp4', 'btnNoWM');
+                actionGroup.appendChild(btnNoWM);
 
                 if (data.hdplay) {
                     const hdUrl = data.hdplay.startsWith('//') ? 'https:' + data.hdplay : data.hdplay;
-                    document.getElementById('btnHD').onclick = () => forceDownload(hdUrl, author + '_' + videoId + '_hd.mp4', 'btnHD');
-                    document.getElementById('btnHD').style.display = 'flex';
-                } else {
-                    document.getElementById('btnHD').style.display = 'none';
+                    const btnHD = document.createElement('button');
+                    btnHD.id = 'btnHD';
+                    btnHD.className = 'download-btn btn-hd';
+                    btnHD.innerHTML = '✨ Tải Video Chất Lượng HD';
+                    btnHD.onclick = () => forceDownload(hdUrl, author + '_' + videoId + '_hd.mp4', 'btnHD');
+                    actionGroup.appendChild(btnHD);
                 }
 
                 if (data.music) {
                     const musicUrl = data.music.startsWith('//') ? 'https:' + data.music : data.music;
-                    document.getElementById('btnAudio').onclick = () => forceDownload(musicUrl, author + '_' + videoId + '_audio.mp3', 'btnAudio');
-                    document.getElementById('btnAudio').style.display = 'flex';
-                } else {
-                    document.getElementById('btnAudio').style.display = 'none';
+                    const btnAudio = document.createElement('button');
+                    btnAudio.id = 'btnAudio';
+                    btnAudio.className = 'download-btn btn-mp3';
+                    btnAudio.innerHTML = '🎵 Tải Nhạc Nền MP3';
+                    btnAudio.onclick = () => forceDownload(musicUrl, author + '_' + videoId + '_audio.mp3', 'btnAudio');
+                    actionGroup.appendChild(btnAudio);
                 }
 
                 resultCard.style.display = 'block';
 
             } catch (err) {
                 loading.style.display = 'none';
-                error.textContent = "Có lỗi xảy ra: " + err.message;
+                error.textContent = "Có lỗi xảy ra khi tải TikTok: " + err.message;
+                error.style.display = 'block';
+            }
+        }
+
+        async function processYouTube(urlInput) {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const resultCard = document.getElementById('resultCard');
+            const coverImg = document.getElementById('coverImg');
+
+            try {
+                // Fetch oEmbed metadata for title & thumbnail
+                let title = 'YouTube Video';
+                let author = 'YouTube Channel';
+                let thumbnail = '';
+
+                try {
+                    const oembedRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(urlInput)}`);
+                    if (oembedRes.ok) {
+                        const oembedData = await oembedRes.json();
+                        if (oembedData.title) title = oembedData.title;
+                        if (oembedData.author_name) author = oembedData.author_name;
+                        if (oembedData.thumbnail_url) thumbnail = oembedData.thumbnail_url;
+                    }
+                } catch (e) {
+                    console.log("oEmbed fetch skipped", e);
+                }
+
+                // Call Cobalt API for YouTube stream links
+                const cobaltApiList = [
+                    'https://api.cobalt.tools/',
+                    'https://co.wuk.sh/'
+                ];
+
+                let downloadVideoUrl = '';
+                let downloadAudioUrl = '';
+                let apiSuccess = false;
+                let errorDetails = '';
+
+                for (const apiUrl of cobaltApiList) {
+                    try {
+                        const vidReq = fetch(apiUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                url: urlInput,
+                                vQuality: '1080',
+                                downloadMode: 'auto'
+                            })
+                        });
+
+                        const audReq = fetch(apiUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                url: urlInput,
+                                audioFormat: 'mp3',
+                                downloadMode: 'audio'
+                            })
+                        });
+
+                        const [vidRes, audRes] = await Promise.all([vidReq, audReq]);
+                        
+                        if (vidRes.ok) {
+                            const vidData = await vidRes.json();
+                            if (vidData.url) downloadVideoUrl = vidData.url;
+                            if (vidData.filename && title === 'YouTube Video') {
+                                title = vidData.filename;
+                            }
+                        }
+
+                        if (audRes.ok) {
+                            const audData = await audRes.json();
+                            if (audData.url) downloadAudioUrl = audData.url;
+                        }
+
+                        if (downloadVideoUrl || downloadAudioUrl) {
+                            apiSuccess = true;
+                            break;
+                        }
+                    } catch (err) {
+                        errorDetails = err.message;
+                    }
+                }
+
+                loading.style.display = 'none';
+
+                if (!apiSuccess && !downloadVideoUrl && !downloadAudioUrl) {
+                    error.innerHTML = `⚠️ Không thể tự động trích xuất stream YouTube lúc này do giới hạn API.<br>Vui lòng thử lại sau vài giây hoặc kiểm tra lại đường link YouTube.`;
+                    error.style.display = 'block';
+                    return;
+                }
+
+                // Set Badge
+                const badge = document.getElementById('platformResultBadge');
+                badge.className = 'platform-badge-result youtube';
+                badge.innerHTML = '🔴 YouTube Video';
+
+                // Meta Info
+                coverImg.className = 'cover-img';
+                coverImg.src = thumbnail || 'https://via.placeholder.com/320x180?text=YouTube+Video';
+                document.getElementById('authorName').textContent = '📺 ' + author;
+                document.getElementById('videoTitle').textContent = title;
+                document.getElementById('stat1').textContent = '🎬 Full HD Support';
+                document.getElementById('stat2').textContent = '🎵 High Quality Audio';
+
+                // Action Buttons
+                const actionGroup = document.getElementById('actionButtons');
+                actionGroup.innerHTML = '';
+
+                const safeFileName = title.replace(/[^a-zA-Z0-9_ -]/g, '').substring(0, 30) || 'youtube_video';
+
+                if (downloadVideoUrl) {
+                    const btnVid = document.createElement('button');
+                    btnVid.id = 'btnYtVid';
+                    btnVid.className = 'download-btn btn-yt-1080';
+                    btnVid.innerHTML = '🎬 Tải Video YouTube (MP4 HD)';
+                    btnVid.onclick = () => forceDownload(downloadVideoUrl, safeFileName + '.mp4', 'btnYtVid');
+                    actionGroup.appendChild(btnVid);
+                }
+
+                if (downloadAudioUrl) {
+                    const btnAud = document.createElement('button');
+                    btnAud.id = 'btnYtAud';
+                    btnAud.className = 'download-btn btn-mp3';
+                    btnAud.innerHTML = '🎵 Tải Âm Thanh YouTube (MP3)';
+                    btnAud.onclick = () => forceDownload(downloadAudioUrl, safeFileName + '_audio.mp3', 'btnYtAud');
+                    actionGroup.appendChild(btnAud);
+                }
+
+                resultCard.style.display = 'block';
+
+            } catch (err) {
+                loading.style.display = 'none';
+                error.textContent = "Có lỗi xảy ra khi tải YouTube: " + err.message;
                 error.style.display = 'block';
             }
         }
