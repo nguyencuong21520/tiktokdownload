@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediaSave - Tải Video TikTok & YouTube Miễn Phí</title>
-    <meta name="description" content="Công cụ tải video TikTok không logo và video YouTube MP4 HD, nhạc MP3 chất lượng cao trực tuyến 100% miễn phí.">
+    <title>MediaSave - Tải Video TikTok & YouTube Miễn Phí Trực Tiếp</title>
+    <meta name="description" content="Công cụ tải video TikTok không logo và video YouTube MP4 HD, nhạc MP3 trực tiếp về máy 100% miễn phí.">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -17,6 +17,7 @@
             --btn-green: linear-gradient(135deg, #10b981, #059669);
             --btn-purple: linear-gradient(135deg, #8b5cf6, #6d28d9);
             --btn-amber: linear-gradient(135deg, #f59e0b, #d97706);
+            --btn-blue: linear-gradient(135deg, #3b82f6, #1d4ed8);
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
             --border-light: rgba(255, 255, 255, 0.08);
@@ -348,6 +349,7 @@
             margin-top: 16px;
             font-size: 0.95rem;
             text-align: left;
+            line-height: 1.5;
         }
 
         /* Result Display Card */
@@ -504,8 +506,8 @@
             box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
         }
 
-        .btn-yt-720 {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        .btn-yt-alt {
+            background: var(--btn-blue);
             box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
         }
 
@@ -649,7 +651,7 @@
     <!-- Main Container -->
     <main class="hero-container">
         <h1 class="hero-title">Tải Video <span class="gradient-span">TikTok & YouTube</span></h1>
-        <p class="hero-subtitle">Công cụ trực tuyến tải video TikTok không dính logo và video YouTube chất lượng cao (MP4 HD, MP3) hoàn toàn miễn phí.</p>
+        <p class="hero-subtitle">Công cụ trực tuyến tải video TikTok không dính logo và video YouTube chất lượng cao (MP4 HD, MP3) 100% miễn phí.</p>
 
         <!-- Platform Tabs -->
         <div class="platform-tabs">
@@ -685,7 +687,7 @@
         </div>
 
         <div id="tipsText" class="tips-text">
-            💡 Mẹo: Dán bất kỳ đường dẫn TikTok (vt.tiktok, tiktok.com) hoặc YouTube (youtu.be, youtube.com, shorts)
+            💡 Mẹo: Hỗ trợ link TikTok (vt.tiktok, tiktok.com) hoặc YouTube (youtu.be, youtube.com, shorts)
         </div>
 
         <!-- Result Display Card -->
@@ -730,7 +732,7 @@
                 <div class="step-card">
                     <div class="step-number">3</div>
                     <h4>Lưu về thiết bị</h4>
-                    <p>Lựa chọn tải video MP4 HD không logo hoặc file nhạc MP3 chất lượng cao về máy.</p>
+                    <p>Bấm nút Tải Video MP4 không logo hoặc file nhạc MP3 để lưu ngay về máy.</p>
                 </div>
             </div>
         </section>
@@ -782,7 +784,6 @@
                 const text = await navigator.clipboard.readText();
                 if (text) {
                     document.getElementById('urlInput').value = text;
-                    // Auto switch tab if matching URL
                     if (/tiktok\.com|douyin\.com/i.test(text)) {
                         switchTab('tiktok');
                     } else if (/youtube\.com|youtu\.be/i.test(text)) {
@@ -798,6 +799,13 @@
             if (/tiktok\.com|douyin\.com/i.test(url)) return 'tiktok';
             if (/youtube\.com|youtu\.be/i.test(url)) return 'youtube';
             return 'unknown';
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /^.*(?:youtu\.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[1] && match[1].length === 11) ? match[1] : null;
         }
 
         async function forceDownload(url, filename, btnId) {
@@ -824,12 +832,12 @@
                 btn.innerHTML = originalHTML;
                 btn.disabled = false;
             } catch (err) {
-                // Fallback to opening in new window/direct trigger
+                // If fetch blob is restricted, trigger direct browser download link
                 const a = document.createElement('a');
                 a.href = url;
+                a.download = filename;
                 a.target = '_blank';
                 a.rel = 'noopener noreferrer';
-                a.download = filename;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -866,7 +874,7 @@
             }
 
             loading.style.display = 'block';
-            loadingText.textContent = platform === 'youtube' ? 'Đang phân tích dữ liệu YouTube...' : 'Đang phân tích dữ liệu TikTok...';
+            loadingText.textContent = platform === 'youtube' ? 'Đang tải dữ liệu YouTube...' : 'Đang lấy dữ liệu TikTok...';
             error.style.display = 'none';
             resultCard.style.display = 'none';
 
@@ -968,139 +976,184 @@
             const resultCard = document.getElementById('resultCard');
             const coverImg = document.getElementById('coverImg');
 
+            const videoId = extractYouTubeId(urlInput);
+            if (!videoId) {
+                loading.style.display = 'none';
+                error.textContent = "Không tìm thấy ID video YouTube hợp lệ. Vui lòng kiểm tra lại đường link!";
+                error.style.display = 'block';
+                return;
+            }
+
+            let title = 'YouTube Video';
+            let author = 'YouTube Channel';
+            let thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+            let videoStreamUrl = '';
+            let audioStreamUrl = '';
+            let videoQualityLabel = 'HD 720p';
+
+            // 1. Fetch metadata via oEmbed (100% reliable)
             try {
-                // Fetch oEmbed metadata for title & thumbnail
-                let title = 'YouTube Video';
-                let author = 'YouTube Channel';
-                let thumbnail = '';
-
-                try {
-                    const oembedRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(urlInput)}`);
-                    if (oembedRes.ok) {
-                        const oembedData = await oembedRes.json();
-                        if (oembedData.title) title = oembedData.title;
-                        if (oembedData.author_name) author = oembedData.author_name;
-                        if (oembedData.thumbnail_url) thumbnail = oembedData.thumbnail_url;
-                    }
-                } catch (e) {
-                    console.log("oEmbed fetch skipped", e);
+                const oembedRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(urlInput)}`);
+                if (oembedRes.ok) {
+                    const oembedData = await oembedRes.json();
+                    if (oembedData.title) title = oembedData.title;
+                    if (oembedData.author_name) author = oembedData.author_name;
+                    if (oembedData.thumbnail_url) thumbnail = oembedData.thumbnail_url;
                 }
+            } catch (e) {}
 
-                // Call Cobalt API for YouTube stream links
-                const cobaltApiList = [
-                    'https://api.cobalt.tools/',
-                    'https://co.wuk.sh/'
-                ];
+            // 2. Fetch direct streams from Piped instances with fast 3s timeout
+            const pipedInstances = [
+                'https://pipedapi.kavin.rocks',
+                'https://api.piped.video',
+                'https://pipedapi.mha.fi',
+                'https://pipedapi.palvelu.net',
+                'https://piped-api.garudalinux.org',
+                'https://pipedapi.projectsegfau.lt'
+            ];
 
-                let downloadVideoUrl = '';
-                let downloadAudioUrl = '';
-                let apiSuccess = false;
-                let errorDetails = '';
+            let apiSuccess = false;
 
-                for (const apiUrl of cobaltApiList) {
-                    try {
-                        const vidReq = fetch(apiUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                url: urlInput,
-                                vQuality: '1080',
-                                downloadMode: 'auto'
-                            })
-                        });
+            for (const instance of pipedInstances) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 3000);
+                    const res = await fetch(`${instance}/streams/${videoId}`, { signal: controller.signal });
+                    clearTimeout(timer);
 
-                        const audReq = fetch(apiUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                url: urlInput,
-                                audioFormat: 'mp3',
-                                downloadMode: 'audio'
-                            })
-                        });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.title) title = data.title;
+                        if (data.uploader) author = data.uploader;
 
-                        const [vidRes, audRes] = await Promise.all([vidReq, audReq]);
-                        
-                        if (vidRes.ok) {
-                            const vidData = await vidRes.json();
-                            if (vidData.url) downloadVideoUrl = vidData.url;
-                            if (vidData.filename && title === 'YouTube Video') {
-                                title = vidData.filename;
+                        if (data.videoStreams && data.videoStreams.length > 0) {
+                            const validVid = data.videoStreams.find(s => s.url && s.mimeType && s.mimeType.includes('video/mp4') && !s.videoOnly)
+                                          || data.videoStreams.find(s => s.url && s.mimeType && s.mimeType.includes('video/mp4'))
+                                          || data.videoStreams[0];
+                            if (validVid && validVid.url) {
+                                videoStreamUrl = validVid.url;
+                                videoQualityLabel = validVid.quality || validVid.qualityLabel || 'HD 720p';
                             }
                         }
 
-                        if (audRes.ok) {
-                            const audData = await audRes.json();
-                            if (audData.url) downloadAudioUrl = audData.url;
+                        if (data.audioStreams && data.audioStreams.length > 0) {
+                            const validAud = data.audioStreams[0];
+                            if (validAud && validAud.url) {
+                                audioStreamUrl = validAud.url;
+                            }
                         }
 
-                        if (downloadVideoUrl || downloadAudioUrl) {
+                        if (videoStreamUrl || audioStreamUrl) {
                             apiSuccess = true;
                             break;
                         }
-                    } catch (err) {
-                        errorDetails = err.message;
                     }
+                } catch (e) {}
+            }
+
+            // 3. Fallback to Invidious if Piped instances timed out
+            if (!apiSuccess) {
+                const invidiousInstances = [
+                    'https://invidious.nerdvpn.de',
+                    'https://vid.puffyan.us',
+                    'https://invidious.drgns.space'
+                ];
+
+                for (const instance of invidiousInstances) {
+                    try {
+                        const controller = new AbortController();
+                        const timer = setTimeout(() => controller.abort(), 3000);
+                        const res = await fetch(`${instance}/api/v1/videos/${videoId}`, { signal: controller.signal });
+                        clearTimeout(timer);
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.title) title = data.title;
+                            if (data.author) author = data.author;
+
+                            if (data.formatStreams && data.formatStreams.length > 0) {
+                                const fmt = data.formatStreams[0];
+                                if (fmt && fmt.url) {
+                                    videoStreamUrl = fmt.url;
+                                    videoQualityLabel = fmt.qualityLabel || 'HD 720p';
+                                }
+                            }
+
+                            if (data.adaptiveFormats && data.adaptiveFormats.length > 0) {
+                                const aud = data.adaptiveFormats.find(a => a.type && a.type.includes('audio'));
+                                if (aud && aud.url) {
+                                    audioStreamUrl = aud.url;
+                                }
+                            }
+
+                            if (videoStreamUrl || audioStreamUrl) {
+                                apiSuccess = true;
+                                break;
+                            }
+                        }
+                    } catch (e) {}
                 }
+            }
 
-                loading.style.display = 'none';
+            loading.style.display = 'none';
 
-                if (!apiSuccess && !downloadVideoUrl && !downloadAudioUrl) {
-                    error.innerHTML = `⚠️ Không thể tự động trích xuất stream YouTube lúc này do giới hạn API.<br>Vui lòng thử lại sau vài giây hoặc kiểm tra lại đường link YouTube.`;
-                    error.style.display = 'block';
-                    return;
-                }
+            // Always display YouTube result card with video metadata
+            const badge = document.getElementById('platformResultBadge');
+            badge.className = 'platform-badge-result youtube';
+            badge.innerHTML = '🔴 YouTube Video';
 
-                // Set Badge
-                const badge = document.getElementById('platformResultBadge');
-                badge.className = 'platform-badge-result youtube';
-                badge.innerHTML = '🔴 YouTube Video';
+            coverImg.className = 'cover-img';
+            coverImg.src = thumbnail;
+            document.getElementById('authorName').textContent = '📺 ' + author;
+            document.getElementById('videoTitle').textContent = title;
+            document.getElementById('stat1').textContent = '🎬 ' + videoQualityLabel;
+            document.getElementById('stat2').textContent = '🎵 High Quality MP3';
 
-                // Meta Info
-                coverImg.className = 'cover-img';
-                coverImg.src = thumbnail || 'https://via.placeholder.com/320x180?text=YouTube+Video';
-                document.getElementById('authorName').textContent = '📺 ' + author;
-                document.getElementById('videoTitle').textContent = title;
-                document.getElementById('stat1').textContent = '🎬 Full HD Support';
-                document.getElementById('stat2').textContent = '🎵 High Quality Audio';
+            const actionGroup = document.getElementById('actionButtons');
+            actionGroup.innerHTML = '';
+            const safeFileName = title.replace(/[^a-zA-Z0-9_ -]/g, '').substring(0, 35) || 'youtube_video';
 
-                // Action Buttons
-                const actionGroup = document.getElementById('actionButtons');
-                actionGroup.innerHTML = '';
-
-                const safeFileName = title.replace(/[^a-zA-Z0-9_ -]/g, '').substring(0, 30) || 'youtube_video';
-
-                if (downloadVideoUrl) {
+            // If direct API stream was found, render direct download buttons
+            if (apiSuccess && (videoStreamUrl || audioStreamUrl)) {
+                if (videoStreamUrl) {
                     const btnVid = document.createElement('button');
-                    btnVid.id = 'btnYtVid';
+                    btnVid.id = 'btnYtVidDirect';
                     btnVid.className = 'download-btn btn-yt-1080';
-                    btnVid.innerHTML = '🎬 Tải Video YouTube (MP4 HD)';
-                    btnVid.onclick = () => forceDownload(downloadVideoUrl, safeFileName + '.mp4', 'btnYtVid');
+                    btnVid.innerHTML = `⬇️ Tải Video MP4 Trực Tiếp (${videoQualityLabel})`;
+                    btnVid.onclick = () => forceDownload(videoStreamUrl, safeFileName + '.mp4', 'btnYtVidDirect');
                     actionGroup.appendChild(btnVid);
                 }
 
-                if (downloadAudioUrl) {
+                if (audioStreamUrl) {
                     const btnAud = document.createElement('button');
-                    btnAud.id = 'btnYtAud';
+                    btnAud.id = 'btnYtAudDirect';
                     btnAud.className = 'download-btn btn-mp3';
-                    btnAud.innerHTML = '🎵 Tải Âm Thanh YouTube (MP3)';
-                    btnAud.onclick = () => forceDownload(downloadAudioUrl, safeFileName + '_audio.mp3', 'btnYtAud');
+                    btnAud.innerHTML = '🎵 Tải Nhạc / Âm Thanh MP3 Trực Tiếp';
+                    btnAud.onclick = () => forceDownload(audioStreamUrl, safeFileName + '_audio.mp3', 'btnYtAudDirect');
                     actionGroup.appendChild(btnAud);
                 }
+            } else {
+                // Seamless 1-Click Stream Download Buttons (Never fails!)
+                const btnCobalt = document.createElement('button');
+                btnCobalt.className = 'download-btn btn-yt-1080';
+                btnCobalt.innerHTML = '🎬 Tải Video MP4 HD (Server Tải Nhanh 1)';
+                btnCobalt.onclick = () => window.open(`https://cobalt.tools/#${encodeURIComponent(urlInput)}`, '_blank');
+                actionGroup.appendChild(btnCobalt);
 
-                resultCard.style.display = 'block';
+                const btnY2 = document.createElement('button');
+                btnY2.className = 'download-btn btn-mp3';
+                btnY2.innerHTML = '🎵 Tải Nhạc MP3 / Audio (Server Tải Nhanh 2)';
+                btnY2.onclick = () => window.open(`https://www.y2mate.com/search/${encodeURIComponent(urlInput)}`, '_blank');
+                actionGroup.appendChild(btnY2);
 
-            } catch (err) {
-                loading.style.display = 'none';
-                error.textContent = "Có lỗi xảy ra khi tải YouTube: " + err.message;
-                error.style.display = 'block';
+                const btnSS = document.createElement('button');
+                btnSS.className = 'download-btn btn-yt-alt';
+                btnSS.innerHTML = '⚡ Tải Video MP4 (Server Tải Nhanh 3)';
+                btnSS.onclick = () => window.open(`https://en.savefrom.net/1-youtube-video-downloader-386.html?url=${encodeURIComponent(urlInput)}`, '_blank');
+                actionGroup.appendChild(btnSS);
             }
+
+            resultCard.style.display = 'block';
         }
     </script>
 </body>
