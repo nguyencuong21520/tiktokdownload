@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <meta name="soundcloud-api-origin" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediaSave - Tải Video TikTok & YouTube Miễn Phí Trực Tiếp</title>
-    <meta name="description" content="Công cụ tải video TikTok không logo và video YouTube MP4 HD, nhạc MP3 trực tiếp về máy 100% miễn phí.">
+    <title>MediaSave - Tải video TikTok, YouTube và nhạc SoundCloud</title>
+    <meta name="description" content="Công cụ tải video TikTok không logo và video YouTube MP4 HD, nhạc SoundCloud và MP3 trực tiếp về máy 100% miễn phí.">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -176,6 +177,8 @@
 
         /* Platform Selector Tabs */
         .platform-tabs {
+            flex-wrap: wrap;
+            justify-content: center;
             display: inline-flex;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-light);
@@ -220,6 +223,9 @@
             color: #ff4e50;
             border-color: rgba(255, 0, 0, 0.4);
         }
+
+        #tabSoundCloud.active { color: #ff9955; }
+        #soundCloudResult p { margin: 12px 0; }
 
         /* Search Card */
         .search-card {
@@ -650,8 +656,8 @@
 
     <!-- Main Container -->
     <main class="hero-container">
-        <h1 class="hero-title">Tải Video <span class="gradient-span">TikTok & YouTube</span></h1>
-        <p class="hero-subtitle">Công cụ trực tuyến tải video TikTok không dính logo và video YouTube chất lượng cao (MP4 HD, MP3) 100% miễn phí.</p>
+        <h1 class="hero-title">Tải video và nhạc từ <span class="gradient-span">TikTok, YouTube & SoundCloud</span></h1>
+        <p class="hero-subtitle">Công cụ trực tuyến tải video TikTok không dính logo và video YouTube chất lượng cao (MP4 HD, MP3) và nhạc SoundCloud.</p>
 
         <!-- Platform Tabs -->
         <div class="platform-tabs">
@@ -664,16 +670,17 @@
             <button id="tabYouTube" class="tab-btn" onclick="switchTab('youtube')">
                 🔴 YouTube
             </button>
+            <button id="tabSoundCloud" class="tab-btn" onclick="switchTab('soundcloud')">☁️ SoundCloud</button>
         </div>
 
         <!-- Search Card -->
         <div class="search-card">
             <div class="search-form">
                 <div class="input-group">
-                    <input type="text" id="urlInput" class="search-input" placeholder="Dán link video TikTok hoặc YouTube vào đây..." />
+                    <input type="text" id="urlInput" class="search-input" placeholder="Dán link TikTok, YouTube hoặc SoundCloud vào đây..." />
                     <button class="paste-btn" onclick="pasteClipboard()">Dán Link</button>
                 </div>
-                <button class="submit-btn" onclick="handleFetch()">Tải Video</button>
+                <button class="submit-btn" onclick="handleFetch()">Tải xuống</button>
             </div>
 
             <!-- Loading Box -->
@@ -687,8 +694,13 @@
         </div>
 
         <div id="tipsText" class="tips-text">
-            💡 Mẹo: Hỗ trợ link TikTok (vt.tiktok, tiktok.com) hoặc YouTube (youtu.be, youtube.com, shorts)
+            💡 Mẹo: Hỗ trợ link video TikTok, YouTube và link bài nhạc SoundCloud
         </div>
+
+        <section id="soundCloudResult" class="result-card" aria-label="Tải nhạc SoundCloud">
+            <p id="soundCloudStatus" role="status"></p>
+            <a id="soundCloudFile" class="download-btn btn-mp3" style="display:none"></a>
+        </section>
 
         <!-- Result Display Card -->
         <div id="resultCard" class="result-card">
@@ -715,24 +727,24 @@
 
         <!-- How to Use Section -->
         <section class="guide-section">
-            <h3 class="guide-title">Cách tải video TikTok & YouTube</h3>
+            <h3 class="guide-title">Cách tải video và nhạc</h3>
             <div class="steps-grid">
                 <div class="step-card">
                     <div class="step-number">1</div>
                     <h4>Sao chép liên kết</h4>
-                    <p>Mở ứng dụng TikTok hoặc YouTube, bấm chọn nút Chia sẻ và chọn "Sao chép liên kết".</p>
+                    <p>Mở TikTok, YouTube hoặc SoundCloud, bấm chọn nút Chia sẻ và chọn "Sao chép liên kết".</p>
                 </div>
 
                 <div class="step-card">
                     <div class="step-number">2</div>
                     <h4>Dán vào công cụ</h4>
-                    <p>Dán đường dẫn vào ô tìm kiếm ở trên. Hệ thống sẽ tự động nhận diện TikTok hay YouTube.</p>
+                    <p>Dán đường dẫn vào ô tìm kiếm ở trên. Hệ thống sẽ tự động nhận diện nền tảng.</p>
                 </div>
 
                 <div class="step-card">
                     <div class="step-number">3</div>
                     <h4>Lưu về thiết bị</h4>
-                    <p>Bấm nút Tải Video MP4 không logo hoặc file nhạc MP3 để lưu ngay về máy.</p>
+                    <p>Chọn nút tải tương ứng với video hoặc bản nhạc.</p>
                 </div>
             </div>
         </section>
@@ -762,10 +774,11 @@
             const input = document.getElementById('urlInput');
             const tips = document.getElementById('tipsText');
 
+            clearSoundCloud();
             if (tab === 'auto') {
                 document.getElementById('tabAuto').classList.add('active');
-                input.placeholder = "Dán link video TikTok hoặc YouTube vào đây...";
-                tips.innerHTML = "💡 Mẹo: Hỗ trợ tự động cả link TikTok & YouTube (Video, Shorts, Music)";
+                input.placeholder = "Dán link TikTok, YouTube hoặc SoundCloud vào đây...";
+                tips.innerHTML = "💡 Mẹo: Hỗ trợ link video TikTok, YouTube và link bài nhạc SoundCloud";
             } else if (tab === 'tiktok') {
                 const btn = document.getElementById('tabTikTok');
                 btn.classList.add('active', 'tab-tk');
@@ -776,6 +789,10 @@
                 btn.classList.add('active', 'tab-yt');
                 input.placeholder = "Dán link video YouTube / Shorts vào đây...";
                 tips.innerHTML = "💡 Mẹo: Hỗ trợ link youtube.com/watch, youtu.be, youtube.com/shorts";
+            } else if (tab === 'soundcloud') {
+                document.getElementById('tabSoundCloud').classList.add('active');
+                input.placeholder = "Dán link bài nhạc SoundCloud vào đây...";
+                tips.textContent = "💡 Mẹo: Trên SoundCloud, chọn Chia sẻ rồi sao chép liên kết của bài nhạc.";
             }
         }
 
@@ -784,18 +801,91 @@
                 const text = await navigator.clipboard.readText();
                 if (text) {
                     document.getElementById('urlInput').value = text;
-                    if (/tiktok\.com|douyin\.com/i.test(text)) {
-                        switchTab('tiktok');
-                    } else if (/youtube\.com|youtu\.be/i.test(text)) {
-                        switchTab('youtube');
-                    }
+                    const platform = detectLinkPlatform(text.trim());
+                    if (platform !== 'unknown') switchTab(platform);
                 }
             } catch (err) {
                 alert("Vui lòng dán liên kết bằng tổ hợp phím Ctrl+V (hoặc Cmd+V trên Mac).");
             }
         }
 
+        function soundCloudTrackUrl(input) {
+            try {
+                const url = new URL(input.includes('://') ? input : 'https://' + input);
+                if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port) return null;
+                if (!['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com'].includes(url.hostname)) return null;
+                if (!/^\/[\w-]+\/[\w-]+\/?$/.test(url.pathname)) return null;
+                if (/^\/(discover|search|charts|stations|you|stream)\//.test(url.pathname)) return null;
+                url.protocol = 'https:';
+                url.hostname = 'soundcloud.com';
+                return url;
+            } catch {
+                return null;
+            }
+        }
+
+        let soundCloudRequest;
+        let soundCloudFileUrl;
+
+        function clearSoundCloud() {
+            soundCloudRequest?.abort();
+            if (soundCloudFileUrl) URL.revokeObjectURL(soundCloudFileUrl);
+            soundCloudFileUrl = null;
+            const link = document.getElementById('soundCloudFile');
+            link.removeAttribute('href');
+            link.removeAttribute('download');
+            link.style.display = 'none';
+            document.getElementById('soundCloudResult').style.display = 'none';
+        }
+
+        async function showSoundCloudTrack(track) {
+            const status = document.getElementById('soundCloudStatus');
+            const link = document.getElementById('soundCloudFile');
+            document.getElementById('soundCloudResult').style.display = 'block';
+            const apiOrigin = document.documentElement.hasAttribute('data-soundcloud-api')
+                ? location.origin
+                : document.querySelector('meta[name="soundcloud-api-origin"]').content.trim();
+            if (!apiOrigin) {
+                status.textContent = 'Trang này chưa kết nối máy chủ tải SoundCloud.';
+                return;
+            }
+
+            status.textContent = 'Đang tải bài và tạo file MP3…';
+            const controller = new AbortController();
+            soundCloudRequest = controller;
+            try {
+                const response = await fetch(apiOrigin + '/api/soundcloud?url=' + encodeURIComponent(track.href), {
+                    method: 'POST',
+                    headers: { 'X-MediaSave': 'download' },
+                    signal: controller.signal
+                });
+                if (response.status === 429) throw new Error('Đang xử lý các bài khác. Vui lòng thử lại.');
+                if (response.status === 503) throw new Error('Máy chủ cần cài yt-dlp để tải MP3.');
+                if (!response.ok) throw new Error('Không tải được bài. Hãy kiểm tra liên kết, yt-dlp và FFmpeg.');
+                const blob = await response.blob();
+                if (controller.signal.aborted) return;
+                soundCloudFileUrl = URL.createObjectURL(blob);
+                link.href = soundCloudFileUrl;
+                link.download = track.pathname.split('/').filter(Boolean).pop() + '.mp3';
+                link.textContent = 'Lưu file MP3';
+                link.style.display = 'inline-flex';
+                status.textContent = 'File MP3 đã sẵn sàng. Nếu trình duyệt chưa tải, hãy bấm Lưu file MP3.';
+                link.click();
+            } catch (error) {
+                if (!controller.signal.aborted) status.textContent = error.message;
+            }
+        }
+
+        if (document.documentElement.hasAttribute('data-soundcloud-api')) {
+            const incoming = new URLSearchParams(location.hash.slice(1)).get('track');
+            if (incoming && soundCloudTrackUrl(incoming)) {
+                switchTab('soundcloud');
+                document.getElementById('urlInput').value = incoming;
+            }
+        }
+
         function detectLinkPlatform(url) {
+            if (soundCloudTrackUrl(url)) return 'soundcloud';
             if (/tiktok\.com|douyin\.com/i.test(url)) return 'tiktok';
             if (/youtube\.com|youtu\.be/i.test(url)) return 'youtube';
             return 'unknown';
@@ -854,8 +944,9 @@
             const error = document.getElementById('error');
             const resultCard = document.getElementById('resultCard');
 
+            clearSoundCloud();
             if (!urlInput) {
-                error.textContent = "Vui lòng dán một liên kết video TikTok hoặc YouTube hợp lệ!";
+                error.textContent = "Vui lòng dán một liên kết TikTok, YouTube hoặc SoundCloud hợp lệ!";
                 error.style.display = 'block';
                 resultCard.style.display = 'none';
                 return;
@@ -867,9 +958,23 @@
             }
 
             if (platform === 'unknown') {
-                error.textContent = "Không hỗ trợ định dạng link này! Vui lòng nhập link TikTok hoặc YouTube hợp lệ.";
+                error.textContent = "Không hỗ trợ định dạng link này! Vui lòng nhập link TikTok, YouTube hoặc link bài SoundCloud dạng soundcloud.com/nghe-si/ten-bai.";
                 error.style.display = 'block';
                 resultCard.style.display = 'none';
+                return;
+            }
+
+            if (platform === 'soundcloud') {
+                resultCard.style.display = 'none';
+                loading.style.display = 'none';
+                const track = soundCloudTrackUrl(urlInput);
+                if (!track) {
+                    error.textContent = 'Hãy dán link của một bài nhạc dạng soundcloud.com/nghe-si/ten-bai.';
+                    error.style.display = 'block';
+                    return;
+                }
+                error.style.display = 'none';
+                await showSoundCloudTrack(track);
                 return;
             }
 
